@@ -280,7 +280,7 @@ svg{flex-shrink:0}
   gap:var(--s4);border-bottom:1px solid var(--border);background:var(--card);
 }
 .ph-left{flex:1}
-.ph-title{font-size:20px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+.ph-title{font-size:24px;font-weight:800;font-family:var(--f-num);letter-spacing:-.5px;color:var(--ink)}
 .ph-sub{font-size:12px;color:var(--ink3);margin-top:2px}
 .ph-actions{display:flex;gap:6px;align-items:center}
 
@@ -654,6 +654,32 @@ svg{flex-shrink:0}
 .data-table tbody tr:last-child td{border-bottom:none;}
 .data-table .col-num{text-align:right;font-family:var(--f-mono);}
 .data-table .col-badge{white-space:nowrap;}
+
+/* ─── PARTNERS PORTAL PRIMITIVES ──────────────────────────────────────────── */
+.av{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex-shrink:0;font-family:var(--f-body);}
+.av-sm{width:26px;height:26px;font-size:10px;}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.pill-green{background:#dcfce7;color:#166534;}
+.pill-red{background:#fee2e2;color:#991b1b;}
+.pill-amber{background:#fef3c7;color:#92400e;}
+.pill-blue{background:#dbeafe;color:#1e40af;}
+.pill-gray{background:#f1f5f9;color:#64748b;}
+.pill-gold{background:#fef9c3;color:#854d0e;}
+.pill-purple{background:#ede9fe;color:#6d28d9;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:20px 24px;border-left-width:4px;border-left-style:solid;}
+.kpi-card .kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px;display:block;}
+.kpi-card .kpi-val{font-size:28px;font-weight:800;font-family:var(--f-num);line-height:1;color:var(--ink);display:block;}
+.kpi-card .kpi-sub{font-size:11px;color:var(--ink3);margin-top:6px;display:block;}
+.kpi-row{display:grid;gap:12px;margin-bottom:24px;}
+.pp-table{width:100%;border-collapse:collapse;}
+.pp-table thead th{padding:10px 16px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--border);text-align:left;background:var(--card);}
+.pp-table tbody td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink2);vertical-align:middle;}
+.pp-table tbody tr:last-child td{border-bottom:none;}
+.pp-table tbody tr:hover{background:#f8fafc;}
+.pp-table .td-right{text-align:right;font-family:var(--f-num);}
+.filter-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;}
+.fpill{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--card);color:var(--ink3);cursor:pointer;transition:background .1s;}
+.fpill.active{background:var(--accent);color:#fff;border-color:var(--accent);}
 </style>
 <style></style>
 <style>
@@ -1891,6 +1917,8 @@ let _refreshAt2 = null;
 // ─── CORE UI ──────────────────────────────────────────────────────────────────
 function goS(s) {
   CUR_S = s;
+  var _ban = document.getElementById('ph2-banner');
+  if (_ban) _ban.style.display = s === 'cmd' ? '' : 'none';
   // Restore #main scroll when leaving schedule section
   if (s !== 'schedule') {
     var _m2 = document.getElementById('main');
@@ -2572,6 +2600,12 @@ function cmdPodsPanel() {
 // ─── FLEET SECTION ────────────────────────────────────────────────────────────
 let FLEET_FILTER_KEY = 'all';
 let FLEET_SEARCH = '';
+
+function av(name, size) {
+  var parts = (name || '?').trim().split(/\s+/);
+  var initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+  return '<div class="av' + (size === 'sm' ? ' av-sm' : '') + '">' + initials + '</div>';
+}
 
 function buildFleet() {
   var el = document.getElementById('fleet-grid');
