@@ -1,5 +1,5 @@
 # Xpress DXP Platform — Data Contract
-**Version:** 1.2 · **Last updated:** 2026-04-14
+**Version:** 1.3 · **Last updated:** 2026-05-18
 **Owner:** Nathan (Ops/Strategy)  
 **Repo:** `nathant30/dxp-ops` · `XPRESS_DATA_CONTRACT.md`
 
@@ -10,7 +10,7 @@
 ## How This Contract Works
 
 ```
-Databricks (xpressdbprod_catalog.xpress)  <- source of truth, read-only
+Databricks (andrew_test_catalog.xpress)  <- source of truth, read-only
     | SQL queries
 Supabase Edge Function: databricks-proxy  <- the only translation layer
     | JSON via HTTPS POST { type, ... }
@@ -57,11 +57,11 @@ Update this contract **in the same commit** whenever you:
 ### VehicleTypeId -> Service
 | vtid | Service | Driver type | Xpress revenue model |
 |---|---|---|---|
-| `16` | Taxi (EV) | Salaried | 100% of Amount + BookingFeeAmount |
-| `1` | Moto Regular | Marketplace | CommissionAmount (or Amount x 20%) |
-| `2` | Go Car (Sedan) | Marketplace | CommissionAmount (or Amount x 20%) |
-| `3` | Go SUV | Marketplace | CommissionAmount (or Amount x 20%) |
-| `10` | e-Trike | Marketplace | **Flat P25 per completed booking** — NOT fare amount |
+| `16` | Taxi (EV) | Salaried | 100% of Amount + BookingFeeAmount (app) or ConvenienceFeeAmount (hailed, May 6+) |
+| `1` | Moto Regular | Marketplace | Amount × 20% |
+| `2` | Go Car (Sedan) | Marketplace | Amount × 15% (was 20% pre-Apr 21 2026) |
+| `3` | Go SUV | Marketplace | Amount × 15% (was 20% pre-Apr 21 2026) |
+| `10` | e-Trike | Marketplace | **Flat ₱25 per completed booking** — NOT fare amount |
 
 ### StatusId Definitions
 | StatusId | Meaning | Grouping |
@@ -82,6 +82,12 @@ Update this contract **in the same commit** whenever you:
 - `completed` = StatusId = 7
 - `cancelled` = StatusId = 8
 - `expired` = StatusId = 10
+
+### BookingType
+| BookingType | Meaning | Fee field |
+|---|---|---|
+| `1` | App booking | `BookingFeeAmount` — ₱69 fixed, Taxi only |
+| `2` | Hailed / street pickup | `ConvenienceFeeAmount` — ₱29 (fare <₱150) or ₱49 (fare ≥₱150), Taxi only, **active May 6 2026+** |
 
 ### Timezone Rule
 All Databricks timestamps are UTC. Always use:
@@ -373,3 +379,4 @@ AM total: 24 drivers · PM total: 52 drivers · Fleet: 56 vehicles x 2 shifts = 
 | 1.0 | 2026-04-14 | Initial contract from live codebase audit |
 | 1.1 | 2026-04-14 | Added maintenance rules, CC instructions, changelog, update workflow |
 | 1.2 | 2026-04-14 | PERF_CONFIG: replaced moto_qty with moto_am_qty+moto_pm_qty; added moto_trips_target, etrike_trips_target, pod_rev_target, asset_daily_target. edge fn v31: CTE for shift_hrs fixes timeout; services_overview vtid 10 + StatusId corrections |
+| 1.3 | 2026-05-18 | Catalog updated to andrew_test_catalog (Lakehouse Federation — volatile, may change again). Sedan/SUV commission corrected to 15% (was 20% pre-Apr 21). Added BookingType reference table with ConvenienceFeeAmount hailed fee (active May 6+). |
